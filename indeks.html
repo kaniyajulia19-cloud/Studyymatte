@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studymate - Aplikasi Penjadwalan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fce7f3; /* Pink-100 */
+        }
+        /* Simple transition for showing/hiding elements */
+        .fade-enter { opacity: 0; transform: translateY(10px); }
+        .fade-enter-active { opacity: 1; transform: translateY(0); transition: opacity 300ms, transform 300ms; }
+        .fade-exit { opacity: 1; transform: translateY(0); }
+        .fade-exit-active { opacity: 0; transform: translateY(-10px); transition: opacity 300ms, transform 300ms; }
+    </style>
+</head>
+<body class="bg-pink-50 min-h-screen p-4 flex items-center justify-center">
+
+    <!-- Main Container -->
+    <div id="main-app" class="bg-white rounded-3xl shadow-2xl p-8 max-w-4xl w-full">
+
+        <!-- Welcome Screen -->
+        <section id="welcome-section" class="text-center">
+            <div class="flex justify-center mb-4">
+                 <!-- New Lily Logo -->
+                <svg class="w-32 h-32 text-pink-600" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M100 180C144.183 180 180 144.183 180 100C180 55.8172 144.183 20 100 20C55.8172 20 20 55.8172 20 100C20 144.183 55.8172 180 100 180Z" fill="#fff7f9" stroke="#f472b6" stroke-width="3"></path>
+                    <g transform="scale(1.3) translate(-30, -30)">
+                        <path d="M100,65 C122.091,65 140,82.909 140,105 C140,127.091 122.091,145 100,145 C77.909,145 60,127.091 60,105 C60,82.909 77.909,65 100,65 Z M90 95 C90 95 80 80 70 80 C60 80 55 90 55 90 M110 95 C110 95 120 80 130 80 C140 80 145 90 145 90 M100 70 C100 70 95 55 85 50 C75 45 70 60 70 60 M100 70 C100 70 105 55 115 50 C125 45 130 60 130 60" fill="#fce7f3" stroke="#e83d84" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </g>
+                </svg>
+            </div>
+            <h1 class="text-5xl font-extrabold text-pink-700">Hello!</h1>
+            <p class="text-gray-500 mt-2 mb-8">Selamat datang di Studymate, teman belajarmu.</p>
+            <button id="start-btn" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-12 rounded-full shadow-lg transition duration-300 transform hover:scale-105">Mulai</button>
+        </section>
+
+        <!-- Auth Section (hidden by default) -->
+        <section id="auth-section" class="hidden">
+            <!-- Login Form -->
+            <div id="login-form" class="text-center">
+                <h2 class="text-3xl font-bold text-pink-700 mb-6">Selamat Datang Kembali!</h2>
+                <div class="flex flex-col items-center bg-gray-50 p-6 rounded-2xl shadow-inner">
+                    <input type="text" id="login-identifier" placeholder="Username atau NISN" class="p-3 mb-3 rounded-xl border border-gray-300 w-full max-w-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    <input type="password" id="login-password" placeholder="Kata Sandi" class="p-3 mb-4 rounded-xl border border-gray-300 w-full max-w-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    <button id="login-btn" class="w-full max-w-sm bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-6 rounded-full shadow-lg transition duration-300 transform hover:scale-105">Masuk</button>
+                    <p class="mt-4 text-gray-600">
+                        Belum punya akun? <a href="#" id="show-register-link" class="font-semibold text-green-600 hover:underline">Daftar di sini</a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Register Form (hidden by default) -->
+            <div id="register-form" class="hidden text-center">
+                <h2 class="text-3xl font-bold text-pink-700 mb-6">Buat Akun Baru</h2>
+                <div class="flex flex-col items-center bg-gray-50 p-6 rounded-2xl shadow-inner">
+                    <input type="text" id="register-username" placeholder="Username (tanpa spasi)" class="p-3 mb-3 rounded-xl border border-gray-300 w-full max-w-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    <input type="password" id="register-password" placeholder="Kata Sandi (min. 6 karakter)" class="p-3 mb-3 rounded-xl border border-gray-300 w-full max-w-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    
+                    <div class="mb-3">
+                        <span class="text-gray-700 font-semibold mr-4">Saya adalah:</span>
+                        <label class="mr-4"><input type="radio" name="role" value="student" checked class="mr-1">Siswa</label>
+                        <label><input type="radio" name="role" value="admin" class="mr-1">Admin</label>
+                    </div>
+
+                    <input type="text" id="register-nisn" placeholder="NISN" class="p-3 mb-4 rounded-xl border border-gray-300 w-full max-w-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    
+                    <button id="register-btn" class="w-full max-w-sm bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-full shadow-lg transition duration-300 transform hover:scale-105">Daftar</button>
+                    <p class="mt-4 text-gray-600">
+                        Sudah punya akun? <a href="#" id="show-login-link" class="font-semibold text-pink-600 hover:underline">Masuk di sini</a>
+                    </p>
+                </div>
+            </div>
+            <div id="auth-message" class="mt-4 text-sm text-center text-red-500 font-medium"></div>
+        </section>
+
+        <!-- Admin Dashboard (hidden by default) -->
+        <section id="admin-dashboard" class="hidden">
+            <div class="mb-6 flex justify-between items-center">
+                <h2 class="text-2xl font-bold text-green-700">Dashboard Admin</h2>
+                <button id="logout-btn" class="text-pink-500 hover:text-pink-700 font-semibold">Keluar</button>
+            </div>
+            <div class="bg-pink-100 p-6 rounded-2xl mb-6 shadow-md">
+                <h3 class="text-xl font-semibold text-pink-700 mb-4">Kelola Jadwal</h3>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <select id="schedule-day" class="p-3 rounded-xl border border-pink-300 focus:outline-none focus:ring-2 focus:ring-pink-500">
+                        <option value="">Pilih Hari</option>
+                        <option value="Senin">Senin</option>
+                        <option value="Selasa">Selasa</option>
+                        <option value="Rabu">Rabu</option>
+                        <option value="Kamis">Kamis</option>
+                        <option value="Jumat">Jumat</option>
+                    </select>
+                    <input type="text" id="schedule-time" placeholder="Waktu (misal: 08:00 - 09:30)" class="p-3 rounded-xl border border-pink-300 focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    <input type="text" id="schedule-subject" placeholder="Mata Pelajaran" class="p-3 rounded-xl border border-pink-300 focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    <input type="text" id="schedule-teacher" placeholder="Nama Guru" class="p-3 rounded-xl border border-pink-300 focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    <input type="text" id="schedule-contact" placeholder="Kontak Guru (WA/Telp)" class="p-3 rounded-xl border border-pink-300 focus:outline-none focus:ring-2 focus:ring-pink-500 md:col-span-2">
+                    <button id="add-schedule-btn" class="md:col-span-2 bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 rounded-full shadow-lg transition duration-300 transform hover:scale-105">Tambahkan Jadwal</button>
+                </div>
+            </div>
+            <div class="bg-green-100 p-6 rounded-2xl mb-6 shadow-md">
+                <h3 class="text-xl font-semibold text-green-700 mb-4">Daftar Jadwal</h3>
+                <ul id="admin-schedule-list" class="space-y-3"></ul>
+            </div>
+        </section>
+
+        <!-- Student Dashboard (hidden by default) -->
+        <section id="student-dashboard" class="hidden">
+             <div class="mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold text-pink-700">Dashboard Siswa</h2>
+                    <p id="student-info" class="text-sm text-gray-500"></p>
+                </div>
+                <button id="logout-btn-student" class="text-green-500 hover:text-green-700 font-semibold">Keluar</button>
+            </div>
+            <div class="bg-pink-100 p-6 rounded-2xl shadow-md">
+                <h3 class="text-xl font-semibold text-pink-700 mb-4">Jadwal Kelas</h3>
+                <div class="flex mb-4 space-x-2">
+                    <button id="view-daily" class="bg-pink-500 text-white py-2 px-4 rounded-xl text-sm font-semibold hover:bg-pink-600">Harian</button>
+                    <button id="view-weekly" class="bg-pink-200 text-pink-700 py-2 px-4 rounded-xl text-sm font-semibold hover:bg-pink-300">Mingguan</button>
+                </div>
+                <div id="schedule-display" class="grid grid-cols-1 md:grid-cols-5 gap-4"></div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Modal for notifications/alerts -->
+    <div id="modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden z-50">
+      <div class="bg-white p-6 rounded-xl shadow-xl w-80 text-center">
+          <p id="modal-message" class="text-lg font-medium mb-4"></p>
+          <button id="modal-close-btn" class="bg-pink-500 text-white py-2 px-6 rounded-full font-semibold hover:bg-pink-600">OK</button>
+      </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, addDoc, doc, setDoc, getDoc, deleteDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // --- DOM Elements ---
+        const welcomeSection = document.getElementById('welcome-section');
+        const startBtn = document.getElementById('start-btn');
+        const authSection = document.getElementById('auth-section');
+        const adminDashboard = document.getElementById('admin-dashboard');
+        const studentDashboard = document.getElementById('student-dashboard');
+        const authMessage = document.getElementById('auth-message');
+        
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const showRegisterLink = document.getElementById('show-register-link');
+        const showLoginLink = document.getElementById('show-login-link');
+
+        const loginIdentifierInput = document.getElementById('login-identifier');
+        const loginPasswordInput = document.getElementById('login-password');
+        const loginBtn = document.getElementById('login-btn');
+
+        const registerUsernameInput = document.getElementById('register-username');
+        const registerPasswordInput = document.getElementById('register-password');
+        const registerNisnInput = document.getElementById('register-nisn');
+        const registerBtn = document.getElementById('register-btn');
+        const roleStudentRadio = document.querySelector('input[name="role"][value="student"]');
+
+        const studentInfo = document.getElementById('student-info');
+        const logoutBtn = document.getElementById('logout-btn');
+        const logoutBtnStudent = document.getElementById('logout-btn-student');
+
+        const scheduleDisplay = document.getElementById('schedule-display');
+        const adminScheduleList = document.getElementById('admin-schedule-list');
+        
+        const addScheduleBtn = document.getElementById('add-schedule-btn');
+        const scheduleDayInput = document.getElementById('schedule-day');
+        const scheduleTimeInput = document.getElementById('schedule-time');
+        const scheduleSubjectInput = document.getElementById('schedule-subject');
+        const scheduleTeacherInput = document.getElementById('schedule-teacher');
+        const scheduleContactInput = document.getElementById('schedule-contact');
+
+        const modal = document.getElementById('modal');
+        const modalMessage = document.getElementById('modal-message');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+
+        const viewDailyBtn = document.getElementById('view-daily');
+        const viewWeeklyBtn = document.getElementById('view-weekly');
+
+        let currentView = 'weekly';
+        let allScheduleData = [];
+        let unsubscribeSchedule, unsubscribeAdminSchedule;
+
+        // --- Utility Functions ---
+        const showModal = (message) => {
+            modalMessage.textContent = message;
+            modal.classList.remove('hidden');
+        };
+        modalCloseBtn.addEventListener('click', () => modal.classList.add('hidden'));
+
+        const showAuthError = (message) => {
+            authMessage.textContent = message;
+        };
+        
+        const signInInitially = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else if (!auth.currentUser) {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Initial sign-in error:", error);
+                showModal("Gagal mengautentikasi. Silakan muat ulang halaman.");
+            }
+        };
+
+        // --- UI Control ---
+        const showScreen = (screen) => {
+            [welcomeSection, authSection, adminDashboard, studentDashboard].forEach(s => s.classList.add('hidden'));
+            screen.classList.remove('hidden');
+        };
+        
+        startBtn.addEventListener('click', () => {
+            showScreen(authSection);
+        });
+        
+        const showAuthUI = () => {
+            showScreen(authSection);
+            registerForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+        };
+
+        showRegisterLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            showAuthError('');
+        });
+
+        showLoginLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            registerForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            showAuthError('');
+        });
+
+        document.querySelectorAll('input[name="role"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                const isStudent = roleStudentRadio.checked;
+                registerNisnInput.classList.toggle('hidden', !isStudent);
+                registerNisnInput.placeholder = isStudent ? "NISN" : "";
+                registerUsernameInput.placeholder = isStudent ? "Username Siswa" : "Username Admin";
+            });
+        });
+
+        // --- Render Functions (unchanged) ---
+        const renderSchedule = (view) => {
+            scheduleDisplay.innerHTML = '';
+            const daysOfWeek = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+            const today = daysOfWeek[new Date().getDay() - 1] || 'Minggu';
+
+            if (view === 'daily') {
+                const scheduleForToday = allScheduleData.filter(item => item.day === today).sort((a,b) => a.time.localeCompare(b.time));
+                if(scheduleForToday.length === 0){
+                    scheduleDisplay.innerHTML = `<p class="text-center text-gray-500 col-span-5">Tidak ada jadwal untuk hari ini.</p>`;
+                    return;
+                }
+                const dayDiv = document.createElement('div');
+                dayDiv.className = "bg-white/50 p-4 rounded-lg shadow-sm col-span-1 md:col-span-5";
+                dayDiv.innerHTML = `<h3 class="text-lg font-bold mb-3 text-center text-pink-700">${today}</h3>`;
+                scheduleForToday.forEach(item => {
+                    dayDiv.innerHTML += `
+                        <div class="bg-white p-3 rounded-lg shadow-md mb-2">
+                            <p class="font-semibold text-gray-800">${item.subject}</p>
+                            <p class="text-sm text-gray-600">${item.teacher}</p>
+                            <p class="text-xs text-gray-500">Kontak: ${item.contact || '-'}</p>
+                            <p class="text-sm font-medium text-pink-500 mt-1">${item.time}</p>
+                        </div>`;
+                });
+                scheduleDisplay.appendChild(dayDiv);
+
+            } else {
+                daysOfWeek.forEach(day => {
+                    const dayDiv = document.createElement('div');
+                    dayDiv.className = "bg-white/50 p-4 rounded-lg shadow-sm";
+                    dayDiv.innerHTML = `<h3 class="text-lg font-bold mb-3 text-center text-pink-700">${day}</h3>`;
+                    const scheduleForDay = allScheduleData.filter(item => item.day === day).sort((a,b) => a.time.localeCompare(b.time));
+                    if (scheduleForDay.length > 0) {
+                        scheduleForDay.forEach(item => {
+                           dayDiv.innerHTML += `
+                            <div class="bg-white p-3 rounded-lg shadow-md mb-2">
+                                <p class="font-semibold text-gray-800">${item.subject}</p>
+                                <p class="text-sm text-gray-600">${item.teacher}</p>
+                                <p class="text-xs text-gray-500">Kontak: ${item.contact || '-'}</p>
+                                <p class="text-sm font-medium text-pink-500 mt-1">${item.time}</p>
+                            </div>`;
+                        });
+                    } else {
+                        dayDiv.innerHTML += `<p class="text-sm text-center text-gray-400">Tidak ada jadwal.</p>`;
+                    }
+                    scheduleDisplay.appendChild(dayDiv);
+                });
+            }
+        };
+        const renderAdminScheduleList = (schedules) => {
+            adminScheduleList.innerHTML = '';
+            const schedulesSorted = schedules.sort((a, b) => {
+                const daysOfWeek = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+                const dayIndexA = daysOfWeek.indexOf(a.day);
+                const dayIndexB = daysOfWeek.indexOf(b.day);
+                if (dayIndexA !== dayIndexB) {
+                    return dayIndexA - dayIndexB;
+                }
+                return a.time.localeCompare(b.time);
+            });
+
+            schedulesSorted.forEach(schedule => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center bg-white p-3 rounded-lg';
+                li.innerHTML = `
+                    <div>
+                        <p class="font-bold text-green-800">${schedule.day} - ${schedule.time}</p>
+                        <p class="text-sm">${schedule.subject} (${schedule.teacher})</p>
+                        <p class="text-xs text-gray-500">Kontak: ${schedule.contact || '-'}</p>
+                    </div>
+                    <button data-id="${schedule.id}" class="delete-schedule-btn bg-red-500 text-white px-3 py-1 rounded-full text-xs hover:bg-red-600">Hapus</button>
+                `;
+                adminScheduleList.appendChild(li);
+            });
+        };
+
+        // --- Auth State Change Handler ---
+        onAuthStateChanged(auth, async (user) => {
+            if (unsubscribeSchedule) unsubscribeSchedule();
+            if (unsubscribeAdminSchedule) unsubscribeAdminSchedule();
+
+            if (user && !user.isAnonymous) {
+                const userDocRef = doc(db, `artifacts/${appId}/public/data/users`, user.uid);
+                const userDoc = await getDoc(userDocRef);
+
+                if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    if (userData.role === 'admin') {
+                        showScreen(adminDashboard);
+                        const qSchedule = collection(db, `artifacts/${appId}/public/data/schedule`);
+                        unsubscribeAdminSchedule = onSnapshot(qSchedule, (snapshot) => {
+                            const schedules = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                            renderAdminScheduleList(schedules);
+                        });
+                    } else {
+                        showScreen(studentDashboard);
+                        studentInfo.textContent = `Username: ${userData.username} | NISN: ${userData.nisn}`;
+                        const qSchedule = collection(db, `artifacts/${appId}/public/data/schedule`);
+                        unsubscribeSchedule = onSnapshot(qSchedule, (snapshot) => {
+                            allScheduleData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                            renderSchedule(currentView);
+                        });
+                    }
+                }
+            } else {
+                showScreen(welcomeSection);
+            }
+        });
+        
+        // --- Auth Event Listeners (Updated) ---
+        loginBtn.addEventListener('click', async () => {
+            const identifier = loginIdentifierInput.value.trim();
+            const password = loginPasswordInput.value;
+            showAuthError('');
+
+            if (!identifier || !password) {
+                showAuthError("Username/NISN dan Kata Sandi harus diisi.");
+                return;
+            }
+
+            try {
+                const usersRef = collection(db, `artifacts/${appId}/public/data/users`);
+
+                // First, try to find a user where the username or nisn matches the identifier.
+                // This is more flexible than just searching one field.
+                const qUsername = query(usersRef, where("username", "==", identifier.toLowerCase()));
+                let querySnapshot = await getDocs(qUsername);
+
+                // If no user is found by username, try searching by NISN.
+                if (querySnapshot.empty) {
+                    const qNisn = query(usersRef, where("nisn", "==", identifier));
+                    querySnapshot = await getDocs(qNisn);
+                }
+
+
+                if (querySnapshot.empty) {
+                    showAuthError("Username atau NISN tidak ditemukan.");
+                    return;
+                }
+                
+                const userDoc = querySnapshot.docs[0].data();
+                const email = userDoc.email;
+
+                // Sign in with the retrieved email and provided password
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                console.error("Login error:", error.code, error.message);
+                if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
+                    showAuthError('Kata sandi salah.');
+                } else {
+                     showAuthError('Terjadi kesalahan saat login.');
+                }
+            }
+        });
+
+        registerBtn.addEventListener('click', async () => {
+            const username = registerUsernameInput.value.trim();
+            const password = registerPasswordInput.value;
+            const nisn = registerNisnInput.value.trim();
+            const role = document.querySelector('input[name="role"]:checked').value;
+            showAuthError('');
+
+            if (!username || !password) {
+                showAuthError("Username dan Kata Sandi harus diisi.");
+                return;
+            }
+            if (role === 'student' && !nisn) {
+                showAuthError("Siswa harus mengisi NISN.");
+                return;
+            }
+            
+            try {
+                const usersRef = collection(db, `artifacts/${appId}/public/data/users`);
+
+                // Step 1: Check if username already exists while authenticated
+                const qUsernameCheck = query(usersRef, where("username", "==", username.toLowerCase()));
+                const existingUsernameSnapshot = await getDocs(qUsernameCheck);
+                if (!existingUsernameSnapshot.empty) {
+                    showAuthError("Username ini sudah terdaftar.");
+                    return;
+                }
+
+                // Step 1b: If student, also check if NISN already exists
+                if (role === 'student') {
+                    const qNisnCheck = query(usersRef, where("nisn", "==", nisn));
+                    const existingNisnSnapshot = await getDocs(qNisnCheck);
+                    if (!existingNisnSnapshot.empty) {
+                        showAuthError("NISN ini sudah terdaftar.");
+                        return;
+                    }
+                }
+                
+                // Step 2: Sign out the current user to get a clean slate for registration
+                await signOut(auth);
+                
+                // Step 3: Register the new user. This creates a new user AND signs them in.
+                const email = (role === 'student' ? nisn : username) + '@studymate.app';
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                // Step 4: Write the user data to Firestore as the new, authenticated user.
+                const userData = { role, email, username: username.toLowerCase() };
+                if (role === 'student') {
+                    userData.nisn = nisn;
+                }
+
+                const userDocRef = doc(db, `artifacts/${appId}/public/data/users`, user.uid);
+                await setDoc(userDocRef, userData);
+                
+            } catch (error) {
+                console.error("Registration error:", error.code, error.message);
+                // If anything fails, try to restore an anonymous session and show an error.
+                if(!auth.currentUser) {
+                    await signInAnonymously(auth);
+                }
+
+                let message = 'Terjadi kesalahan. Coba lagi.';
+                if (error.code === 'auth/email-already-in-use') {
+                    message = 'Username atau NISN ini sudah digunakan untuk membuat akun.';
+                } else if (error.code === 'auth/weak-password') {
+                    message = 'Kata sandi terlalu lemah (minimal 6 karakter).';
+                } else if (error.code === 'auth/invalid-email') {
+                    message = 'Username atau NISN mengandung karakter tidak valid.';
+                } else if (error.code === 'auth/operation-not-allowed') {
+                    message = 'Pendaftaran tidak diizinkan saat ini. Silakan coba lagi nanti.';
+                }
+                showAuthError(message);
+            }
+        });
+
+        const handleLogout = () => {
+            signOut(auth)
+                .then(() => {
+                    signInAnonymously(auth).catch(err => console.error("Anonymous sign-in after logout failed:", err));
+                })
+                .catch(error => console.error("Logout error", error));
+        };
+        logoutBtn.addEventListener('click', handleLogout);
+        logoutBtnStudent.addEventListener('click', handleLogout);
+
+
+        // --- Other Event Listeners (Unchanged) ---
+        addScheduleBtn.addEventListener('click', async () => {
+            const inputs = [scheduleDayInput, scheduleTimeInput, scheduleSubjectInput, scheduleTeacherInput, scheduleContactInput];
+            if (inputs.some(input => !input.value)) {
+                showModal("Harap isi semua kolom jadwal.");
+                return;
+            }
+            await addDoc(collection(db, `artifacts/${appId}/public/data/schedule`), {
+                day: scheduleDayInput.value,
+                time: scheduleTimeInput.value,
+                subject: scheduleSubjectInput.value,
+                teacher: scheduleTeacherInput.value,
+                contact: scheduleContactInput.value
+            });
+            inputs.forEach(input => input.value = '');
+            showModal("Jadwal berhasil ditambahkan!");
+        });
+        document.addEventListener('click', async (e) => {
+            if (e.target && e.target.classList.contains('delete-schedule-btn')) {
+                const id = e.target.getAttribute('data-id');
+                await deleteDoc(doc(db, `artifacts/${appId}/public/data/schedule`, id));
+            }
+        });
+        viewDailyBtn.addEventListener('click', () => {
+            currentView = 'daily';
+            renderSchedule(currentView);
+            viewDailyBtn.classList.replace('bg-pink-200', 'bg-pink-500');
+            viewDailyBtn.classList.replace('text-pink-700', 'text-white');
+            viewWeeklyBtn.classList.replace('bg-pink-500', 'bg-pink-200');
+            viewWeeklyBtn.classList.replace('text-white', 'text-pink-700');
+        });
+        viewWeeklyBtn.addEventListener('click', () => {
+            currentView = 'weekly';
+            renderSchedule(currentView);
+            viewWeeklyBtn.classList.replace('bg-pink-200', 'bg-pink-500');
+            viewWeeklyBtn.classList.replace('text-pink-700', 'text-white');
+            viewDailyBtn.classList.replace('bg-pink-500', 'bg-pink-200');
+            viewDailyBtn.classList.replace('text-white', 'text-pink-700');
+        });
+
+        signInInitially();
+
+    </script>
+</body>
+</html>
+
